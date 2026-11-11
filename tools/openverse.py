@@ -27,7 +27,7 @@ ap.add_argument("--get", default="", help="comma list of result numbers to downl
 ap.add_argument("--out", default=".")
 a = ap.parse_args()
 
-params = {"q": a.q, "page_size": min(max(a.n * 3, 20), 50)}
+params = {"q": a.q, "page_size": 20}  # anonymous API rejects >20 with 401
 if a.cc0:
     params["license"] = "cc0,pdm"
 else:

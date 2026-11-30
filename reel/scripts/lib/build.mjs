@@ -1,4 +1,5 @@
-// Split-screen reel engine: speaker on top, or at the bottom with layout: "camBottom" (crop, jump-cut zooms, punches, flashes,
+// Reel engine: split screen (speaker on top, or at the bottom with layout: "camBottom"), or layout: "full" (speaker fills the
+// frame, graphics on top, cfg.portrait windows shrink the face into a portrait over a screen scene). Crop, jump-cut zooms, punches, flashes,
 // karaoke captions), explainer scenes at the bottom, SFX and a ducked music bed.
 // Everything video-specific comes from the project's reel.config.mjs.
 import fs from "node:fs";
@@ -88,6 +89,8 @@ function captionsFile(words, B, DUR, C, cap, fam, dir, lang) {
     const brk = !n || /[،؟,.!?]$/.test(w.text) || n.start - w.end >= K.pause || cur.length >= K.maxWords || beatStarts.some(b => Math.abs(b - n.start) < 0.01);
     if (brk) { groups.push(cur); cur = []; }
   });
+  // cap.skip = [[from, to], ...]: no captions there (e.g. a graphic sits where the captions go)
+  if (cap.skip) groups.splice(0, groups.length, ...groups.filter(g => !cap.skip.some(([a, b]) => g[0].start >= a - 0.01 && g[0].start < b)));
   const gHtml = groups.map((g, gi) => `<div class="cg" id="cg${gi}">${g.map((w, wi) => `<span class="cw" id="cw${gi}-${wi}">${w.text.replace(/[،,]$/, "")}</span>`).join(" ")}</div>`).join("\n");
   const gData = groups.map((g, gi) => ({ s: Math.max(0, g[0].start - 0.05), e: groups[gi + 1] ? Math.min(groups[gi + 1][0].start - 0.05, g.at(-1).end + 0.4) : DUR, w: g.map(w => [w.start, w.end]) }));
   const rgb = K.accent.replace("#", "").match(/../g).map(x => parseInt(x, 16)).join(",");
@@ -161,7 +164,7 @@ export function build(proj, cfg, { sfxLen = {} } = {}) {
   });
   h.FROM = 0;
 
-  const cap = captionsFile(words, B, DUR, C, { top: full ? 1150 : camTop ? 1000 : 760, ...cfg.captions }, fam, dir, lang);
+  const cap = captionsFile(words, B, DUR, C, { top: full ? 1150 : camTop ? 1000 : 760, ...cfg.captions, skip: cfg.captionSkip?.(h) }, fam, dir, lang);
   fs.writeFileSync(P("compositions/captions.html"), cap.html);
 
   // camera: crop the source to the 1080x960 camera half, centred on the face
@@ -172,6 +175,11 @@ export function build(proj, cfg, { sfxLen = {} } = {}) {
   // wide/tight switches: every jump cut, plus extra times from cfg.zoomCuts (a take with few cuts still gets a montage rhythm)
   const zoomCuts = [...new Set([...edl.cuts, ...(cfg.zoomCuts ? cfg.zoomCuts(h, B) : [])].map(t => +(+t).toFixed(3)))].filter(t => t >= 0 && t < DUR - 0.3).sort((a, b) => a - b);
   const flashes = (cfg.flashes || []).map(b => B[b]);
+  // full layout: cfg.portrait windows [[from, to]] shrink the face into a framed portrait so a screen scene can fill the frame.
+  // pb: w x h region around the face, shown at `scale`, its centre moved to y
+  const portraits = full && cfg.portrait ? cfg.portrait(h, B) : [];
+  const pb = { w: 600, h: 760, scale: 0.6, y: 1318, radius: 60, ...(cfg.portraitBox || {}) };
+  const pbox = { left: 540 - pb.w * pb.scale / 2, top: pb.y - pb.h * pb.scale / 2, w: pb.w * pb.scale, h: pb.h * pb.scale };
   const hosts = scenes.map(s => `      <div id="h-${s.id}" class="clip" data-composition-id="${s.id}" data-composition-src="compositions/${s.id}.html" data-start="${s.start.toFixed(3)}" data-duration="${s.dur.toFixed(3)}" data-track-kind="graphics" data-track-index="2"></div>`).join("\n");
 
   const SFXLEN = { pop: 0.7, whoosh: 0.6, click: 0.4, impact: 2.1, chime: 2.5, typing: 1.5, ...sfxLen };
@@ -203,6 +211,8 @@ export function build(proj, cfg, { sfxLen = {} } = {}) {
       #talk { width: ${cfg.srcW ?? 1920}px; height: ${cfg.srcH ?? 1080}px; display: block; }
       #flash { position: absolute; left: 0; top: 0; width: 1080px; height: ${camH}px; background: #fff; opacity: 0; }
       #camshade { position: absolute; left: 0; right: 0; top: ${camTop}px; height: 300px; background: linear-gradient(rgba(5,10,14,.72), rgba(5,10,14,0)); }
+      #pframe { position: absolute; left: ${pbox.left - 6}px; top: ${pbox.top - 6}px; width: ${pbox.w + 12}px; height: ${pbox.h + 12}px; border: 6px solid ${C.green}; border-radius: ${pb.radius * pb.scale + 6}px; box-shadow: 0 0 40px ${C.green}66; opacity: 0; z-index: 25; }
+      #h-captions { z-index: 30; }
       #seam { position: absolute; left: 0; right: 0; top: 957px; height: 6px; background: ${C.green}; box-shadow: 0 0 30px ${C.green}; }
     </style>
   </head>
@@ -217,6 +227,7 @@ export function build(proj, cfg, { sfxLen = {} } = {}) {
       </div>
       ${camTop ? `<div id="camshade"></div>` : ""}
       ${full ? "" : `<div id="seam"></div>`}
+      ${portraits.length ? `<div id="pframe"></div>` : ""}
 ${hosts}
       <div id="h-captions" class="clip" data-composition-id="captions" data-composition-src="compositions/captions.html" data-start="0" data-duration="${DUR}" data-track-kind="captions" data-track-index="3"></div>
 ${sfxHtml}
@@ -247,6 +258,22 @@ ${bgm}
         flashes.forEach(function (f) {
           tl.fromTo("#flash", { opacity: 0.75 }, { opacity: 0, duration: 0.18, ease: "power2.out", immediateRender: false }, f);
         });
+        // portrait windows: face shrinks into the frame above the scene (z 20), grows back at the end
+        var PW = ${JSON.stringify(portraits)}, cam = document.getElementById("cam"), pf = document.getElementById("pframe");
+        if (PW.length) {
+          var py = ${faceY};
+          var T = ${faceY - pb.h / 2}, Bm = ${camH - faceY - pb.h / 2}, S = ${540 - pb.w / 2};
+          var FULLC = "inset(0px 0px 0px 0px round 0px)", PORT = "inset(" + T + "px " + S + "px " + Bm + "px " + S + "px round ${pb.radius}px)";
+          gsap.set(cam, { transformOrigin: "540px " + py + "px", clipPath: FULLC, zIndex: 0 });
+          PW.forEach(function (w) {
+            tl.set(cam, { zIndex: 20 }, w[0]);
+            tl.to(cam, { clipPath: PORT, scale: ${pb.scale}, y: ${pb.y - faceY}, duration: 0.35, ease: "power3.inOut" }, w[0]);
+            tl.to(pf, { opacity: 1, duration: 0.15 }, w[0] + 0.25);
+            tl.to(pf, { opacity: 0, duration: 0.1 }, w[1] - 0.32);
+            tl.to(cam, { clipPath: FULLC, scale: 1, y: 0, duration: 0.3, ease: "power3.inOut" }, w[1] - 0.3);
+            tl.set(cam, { zIndex: 0 }, w[1]);
+          });
+        }
         window.__timelines = window.__timelines || {};
         window.__timelines["main"] = tl;
       })();

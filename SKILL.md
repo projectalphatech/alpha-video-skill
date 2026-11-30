@@ -17,7 +17,7 @@ First time on a machine: `node SKILL/reel/scripts/reel.mjs setup` (needs ffmpeg,
 | A website, product or idea, with no footage | **B. Code only**: HyperFrames |
 
 The user pastes a reel/video URL as a reference ("make it like this")? Fetch it first with `tools/fetch_ref.py`, read `cuts.txt` and `sheet.jpg`, and copy the pacing and structure, never the footage.
-Before building any video, write a 5-line brief: goal, hook, proof, call to action, format. For the hook, pick 3 candidates from `references/viral-hooks.md` and let the user choose. Then confirm the plan with the user. **Understand the recording first**: transcribe it, read every line and map it to beats before designing anything.
+Before building any video, write a 5-line brief: goal, hook, proof, call to action, format. For the hook, pick 3 candidates from `references/viral-hooks.md` and let the user choose. For an @sharkawyai reel, apply the 5 rules in `references/instagram-audit.md` to the brief (pain-first hook, something to save, plain-word keyword, 10-11 s, Sunday first). Then confirm the plan with the user. **Understand the recording first**: transcribe it, read every line and map it to beats before designing anything.
 
 ## Mode A1: talking head
 
@@ -57,6 +57,7 @@ Engine: [HyperFrames](https://github.com/heygen-com/hyperframes) (`npx hyperfram
 Pipeline: story, then look, then build, then voice, then music, then beat grid, then SFX on cues, then check/snap, then the user's OK, then render (-14 LUFS).
 Use named camera moves instead of the word "cinematic": dolly push, crash zoom, slow orbit, whip pan.
 Camera moves and cuts by story beat: `references/camera-and-cuts.md`. The `PA.*` blocks (snap zoom, crane, dutch tilt, POV mask, tape pull, stamp cut...) live in `studio/blocks/pa-motion.js`; the reel engine loads them into every scene. The rest come from the registry.
+How moves should feel (timing by weight, eases, wind-up, overshoot, stagger, landing on the word): `references/motion-rules.md`.
 
 ## Toolbox
 

@@ -140,7 +140,7 @@ def render(audio, look, out, motion=None, aspect="9:16", engine=None):
 
 
 def gate(seconds, yes):
-    print(f"HeyGen render: {seconds:.1f} s of avatar video (spends API credits).")
+    print(f"HeyGen render: {seconds:.1f} s of avatar video (spends HeyGen plan credits).")
     if not yes:
         sys.exit("Not rendered. Re-run with --yes to spend the credits.")
 

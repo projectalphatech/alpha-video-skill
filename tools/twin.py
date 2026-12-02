@@ -234,6 +234,7 @@ elif a.cmd in ("say", "audio"):
     if not (a.src and a.out and a.look):
         sys.exit("need: <text|@file|audio> <out.mp4> --look <query>")
     look = match_look(a.look, load_looks())
+    os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     audio = a.src
     if a.cmd == "say":
         audio = os.path.splitext(a.out)[0] + ".mp3"

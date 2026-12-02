@@ -5,7 +5,7 @@ or from ~/.alpha-video/.env (KEY=value lines). Never commit the key.
 
 usage:
   python eleven.py tts "النص هنا" out.mp3 [--voice <id>] [--model eleven_multilingual_v2]
-  python eleven.py tts @script.txt out.mp3
+  python eleven.py tts @script.txt out.mp3 [--prev "line before"] [--next "line after"]
   python eleven.py sts take.mp3 out.mp3 [--voice <id>]   voice changer, same timing as the take
   python eleven.py sfx "glass whoosh, short, clean" out.mp3 [--sec 2] [--influence 0.4]
   python eleven.py music "warm lo-fi bed, no vocals, 90 bpm" out.mp3 [--sec 30]
@@ -54,6 +54,8 @@ ap.add_argument("--model", default="eleven_multilingual_v2")
 ap.add_argument("--sec", type=float, default=None)
 ap.add_argument("--influence", type=float, default=0.4)
 ap.add_argument("--lang", default=None)
+ap.add_argument("--prev", default=None, help="tts: text spoken before this line (smooth joins when a script is split)")
+ap.add_argument("--next", default=None, help="tts: text spoken after this line")
 a = ap.parse_args()
 
 text = a.text
@@ -66,8 +68,12 @@ if a.cmd == "voices":
 elif a.cmd == "tts":
     if not a.voice:
         sys.exit("Need --voice or ELEVENLABS_VOICE_ID.")
-    call(f"/text-to-speech/{a.voice}?output_format=mp3_44100_128",
-         {"text": text, "model_id": a.model, "voice_settings": {"stability": 0.5, "similarity_boost": 0.8}}, a.out)
+    body = {"text": text, "model_id": a.model, "voice_settings": {"stability": 0.5, "similarity_boost": 0.8}}
+    if a.prev:
+        body["previous_text"] = a.prev
+    if a.next:
+        body["next_text"] = a.next
+    call(f"/text-to-speech/{a.voice}?output_format=mp3_44100_128", body, a.out)
 elif a.cmd == "sts":  # voice changer: keeps the source timing, so lips still match the video
     if not a.voice:
         sys.exit("Need --voice or ELEVENLABS_VOICE_ID.")

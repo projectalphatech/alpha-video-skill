@@ -15,6 +15,7 @@ First time on a machine: `node SKILL/reel/scripts/reel.mjs setup` (needs ffmpeg,
 | A video of themselves talking | **A1. Talking head**: the `reel/` engine |
 | An audio file of their voice (voice note, podcast clip) | **A2. Voice only**: full-screen scenes driven by the words |
 | A website, product or idea, with no footage | **B. Code only**: HyperFrames |
+| No recording, but they want themselves on camera | **Twin**: HeyGen digital twin as the take, then A1 |
 
 The user pastes a reel/video URL as a reference ("make it like this")? Fetch it first with `tools/fetch_ref.py`, read `cuts.txt` and `sheet.jpg`, and copy the pacing and structure, never the footage.
 Before building any video, write a 5-line brief: goal, hook, proof, call to action, format. For the hook, pick 3 candidates from `references/viral-hooks.md` and let the user choose. For an @sharkawyai reel, apply the 5 rules in `references/instagram-audit.md` to the brief (pain-first hook, something to save, plain-word keyword, 10-11 s, Sunday first). Then confirm the plan with the user. **Understand the recording first**: transcribe it, read every line and map it to beats before designing anything.
@@ -44,6 +45,16 @@ Before building any video, write a 5-line brief: goal, hook, proof, call to acti
 5. Build a HyperFrames 1080x1920 project: one scene per beat, each element timed to its word, plus one captions host.
 6. Run `npx hyperframes check --json --timeout 30000` (0 errors), then snapshots, then preview, then render.
 7. RTL captions: merge multi-word Latin names (e.g. "Claude Code") into one token, or their order flips.
+
+## Twin: HeyGen digital twin as the take
+
+`PY tools/twin.py`: the twin's looks speak with the ElevenLabs clone. It calls HeyGen REST v3 with `HEYGEN_API_KEY` from `~/.alpha-video/.env`.
+1. Run `twin.py sync` once and again after every new look. Tag outfit/angle/energy in `twin/looks.json`.
+2. Write the script one line per shot in `plan.json`. Each shot has its own `look` and an optional `motion` prompt.
+3. Run `twin.py shots plan.json out/`. It makes the voice, prints the seconds and stops. Check the voice. Ask the user, because renders cost credits, then run again with `--yes`.
+4. `out/take.mp4` is a normal take: continue Mode A1 from `init`. `out/shots.json` has each shot's start and end.
+Single line: `twin.py say "<text>" out.mp4 --look "main hype" --yes`. To use their own voice note: `twin.py audio note.mp3 out.mp4 --look ...`.
+What to record for more looks, angles and gestures: `references/twin-recording.md`.
 
 ## Mode B: code only (HyperFrames)
 

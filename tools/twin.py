@@ -1,8 +1,9 @@
 """HeyGen digital twin: your looks speak with your ElevenLabs voice, one shot or a multi-look take.
 
-Key: HEYGEN_API_KEY (from https://platform.heygen.com/api-keys) in the environment or ~/.alpha-video/.env.
+HeyGen: the `heygen` CLI (Windows build from static.heygen.ai/cli, in ~/.local/bin) signed in with
+`heygen auth login --oauth`, so renders bill the web plan (Creator: 1080p), not API credits.
+HEYGEN_API_KEY is stripped from the CLI's env on purpose: it would win and bill API credits.
 Voice: ELEVENLABS_VOICE_ID through tools/eleven.py. Never commit keys.
-Calls HeyGen REST v3 directly (the heygen CLI has no native Windows build).
 
 usage:
   python twin.py sync                         list your digital-twin looks into twin/looks.json (keeps tags)
@@ -16,17 +17,16 @@ usage:
 Every render spends HeyGen credits: without --yes it prints the seconds and stops.
 
 plan.json: {"shots": [{"text": "...", "look": "front calm", "motion": "small open-hand gestures"}, ...],
-            "aspect": "9:16", "engine": "heygen-avatar-6"}
+            "aspect": "9:16"}   (optional "engine": "avatar_v"; a shot with "motion" uses avatar_v)
 shots writes outdir/take.mp4 (all shots joined, 1080x1920) + outdir/shots.json (start/end per shot).
 take.mp4 is a normal take for the reel engine: reel.mjs init "outdir/take.mp4" <project>.
 """
-import argparse, json, os, subprocess, sys, time, urllib.request, uuid
+import argparse, json, os, subprocess, sys
 
 sys.stdout.reconfigure(encoding="utf-8")
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 LOOKS = os.path.join(ROOT, "twin", "looks.json")
-BASE = "https://api.heygen.com/v3"
 envf = os.path.join(os.path.expanduser("~"), ".alpha-video", ".env")
 if os.path.exists(envf):
     for line in open(envf, encoding="utf-8"):
@@ -35,17 +35,18 @@ if os.path.exists(envf):
             os.environ.setdefault(k.strip(), v.strip().strip('"'))
 
 
-def api(path, body=None, data=None, ctype="application/json"):
-    key = os.environ.get("HEYGEN_API_KEY") or sys.exit("Set HEYGEN_API_KEY (environment or ~/.alpha-video/.env).")
-    if body is not None:
-        data = json.dumps(body).encode()
-    req = urllib.request.Request(BASE + path, data=data, method="POST" if data is not None else "GET",
-                                 headers={"X-Api-Key": key, "Content-Type": ctype, "Accept": "application/json"})
+def hg(*args, stdin=None):
+    """Run the heygen CLI on the signed-in OAuth session (Creator plan credits), never the API key."""
+    env = {k: v for k, v in os.environ.items() if k != "HEYGEN_API_KEY"}
+    env["HEYGEN_NO_ANALYTICS"] = "1"
     try:
-        with urllib.request.urlopen(req, timeout=300) as r:
-            return json.loads(r.read())
-    except urllib.error.HTTPError as e:
-        sys.exit(f"HeyGen {e.code} {path}: {e.read().decode(errors='replace')[:600]}")
+        r = subprocess.run(["heygen", *args], input=stdin, capture_output=True, text=True, encoding="utf-8", env=env)
+    except FileNotFoundError:
+        sys.exit("heygen CLI not found: install it to ~/.local/bin, then `heygen auth login --oauth`.")
+    out = r.stdout.strip()
+    if r.returncode:
+        sys.exit(f"heygen {args[0]} {args[1] if len(args) > 1 else ''} failed ({r.returncode}): {(out or r.stderr)[:800]}")
+    return json.loads(out) if out.startswith(("{", "[")) else out
 
 
 def data_of(res):
@@ -57,8 +58,8 @@ def sync():
     old = {l["id"]: l for l in load_looks(missing_ok=True)}
     looks, token = [], None
     while True:
-        q = "?avatar_type=digital_twin&ownership=private&limit=50" + (f"&token={token}" if token else "")
-        res = api("/avatars/looks" + q)
+        res = hg("avatar", "looks", "list", "--avatar-type", "digital_twin", "--ownership", "private",
+                 "--limit", "50", *(["--token", token] if token else []))
         for l in data_of(res) or []:
             prev = old.get(l["id"], {})
             looks.append({"id": l["id"], "name": l.get("name", ""), "group_id": l.get("group_id"),
@@ -116,34 +117,26 @@ def tts(text, out, prev=None, nxt=None):
 
 
 def upload(path):
-    b = uuid.uuid4().hex
-    mime = "audio/wav" if path.lower().endswith(".wav") else "audio/mpeg"
-    body = (f'--{b}\r\nContent-Disposition: form-data; name="file"; filename="{os.path.basename(path)}"\r\n'
-            f'Content-Type: {mime}\r\n\r\n').encode() + open(path, "rb").read() + f"\r\n--{b}--\r\n".encode()
-    d = data_of(api("/assets", data=body, ctype=f"multipart/form-data; boundary={b}"))
-    return d["asset_id"]
+    return data_of(hg("asset", "create", "--file", path))["asset_id"]
 
 
-def render(audio, look, out, motion=None, aspect="9:16", engine="heygen-avatar-6"):
+def render(audio, look, out, motion=None, aspect="9:16", engine=None):
     body = {"type": "avatar", "avatar_id": look["id"], "audio_asset_id": upload(audio),
             "title": os.path.basename(out), "aspect_ratio": aspect, "resolution": "1080p"}
-    if engine:
+    if motion and not engine:
+        engine = "avatar_v"  # digital twins take motion_prompt only on Avatar V
+    if engine:  # none: the CLI picks heygen-avatar-6-turbo
         body["engine"] = {"type": engine}
-    if motion:  # Avatar 6 / Avatar V only; Avatar IV rejects it
+    if motion:
         body["motion_prompt"] = motion
-    d = data_of(api("/videos", body))
+    print("rendering on", look["id"], look["name"], "engine", engine or "cli default")
+    d = data_of(hg("video", "create", "-d", "-", "--wait", "--timeout", "30m", stdin=json.dumps(body)))
     vid = d.get("video_id") or d.get("id")
-    print("rendering", vid, "on", look["id"], look["name"])
-    for _ in range(180):  # 30 min
-        time.sleep(10)
-        v = data_of(api(f"/videos/{vid}"))
-        if v.get("status") == "completed":
-            urllib.request.urlretrieve(v["video_url"], out)
-            print("wrote", out)
-            return out
-        if v.get("status") == "failed":
-            sys.exit(f"HeyGen render failed: {v.get('failure_code')} {v.get('failure_message')}")
-    sys.exit(f"Timed out waiting for {vid}; check later with GET /v3/videos/{vid}.")
+    if d.get("status") == "failed":
+        sys.exit(f"HeyGen render failed: {d.get('failure_code')} {d.get('failure_message')}")
+    hg("video", "download", vid, "--output-path", out, "--force")
+    print("wrote", out, f"(video {vid})")
+    return out
 
 
 def gate(seconds, yes):
@@ -179,7 +172,7 @@ def shots(plan_path, outdir, yes):
     for i, (s, a, l) in enumerate(zip(sh, auds, picked)):
         c = os.path.join(outdir, f"shot{i:02d}.mp4")
         if not os.path.exists(c):
-            render(a, l, c, s.get("motion"), plan.get("aspect", "9:16"), plan.get("engine", "heygen-avatar-6"))
+            render(a, l, c, s.get("motion"), plan.get("aspect", "9:16"), plan.get("engine"))
         clips.append(c)
     # same size + fps so the joins are clean
     n = len(clips)
@@ -221,7 +214,7 @@ ap.add_argument("out", nargs="?")
 ap.add_argument("--look")
 ap.add_argument("--motion")
 ap.add_argument("--aspect", default="9:16")
-ap.add_argument("--engine", default="heygen-avatar-6")
+ap.add_argument("--engine", default=None, help="avatar_v | avatar_iv | avatar_iii; default: CLI picks (avatar-6-turbo), avatar_v when --motion")
 ap.add_argument("--yes", action="store_true")
 ap.add_argument("--selftest", action="store_true")
 a = ap.parse_args()

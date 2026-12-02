@@ -13,7 +13,7 @@ The voice is always the ElevenLabs clone.
 |---|---|---|
 | Another outfit or room corner | A new **look** | Record 2-5 min. In HeyGen go to the twin, choose Add look and upload it. Then run `twin.py sync` |
 | Another angle (front / 45° / close / wide) | A new **look** per angle | Same as above, one upload per framing |
-| Calm vs hype energy | A look recorded in that energy, plus `--motion` | Avatar 6 or Avatar V engine only. Avatar IV rejects `motion_prompt` |
+| Calm vs hype energy | A look recorded in that energy, plus `--motion` | A motion prompt switches the render to the Avatar V engine, the only one that takes it for digital twins |
 | A gesture exactly on a word | A real **gesture clip** | Cut in by the reel engine at the cue word |
 | Arabic or English | `eleven.py` voice | Same look, other script |
 
@@ -59,11 +59,11 @@ Write the script first. One line per shot means one look per shot:
   {"text": "بتصرف كام على الإعلانات كل شهر؟", "look": "main hype", "motion": "lean in, raise eyebrows"},
   {"text": "خليني أوريك الطريقة اللي بنستخدمها", "look": "main 45"},
   {"text": "تلات خطوات بس", "look": "main close", "motion": "count three on fingers"}
-], "aspect": "9:16", "engine": "heygen-avatar-6"}
+], "aspect": "9:16"}
 ```
 
 1. Run `python tools/twin.py shots plan.json out/`. It makes the voice per shot and prints the seconds, then stops.
 2. Listen to `out/shot*.mp3` and check the names. Then re-run with `--yes`. Voice files are reused and only the renders cost credits.
 3. Run `node reel/scripts/reel.mjs init "out/take.mp4" <project>`. Continue Mode A1 as with a real take. `out/shots.json` holds each shot's start and end, so cuts can line up with them.
 
-Cost: each render bills HeyGen API credits per second of video. Confirm with the user before `--yes` on anything over a short test.
+Cost: renders go through the `heygen` CLI on the OAuth session, so they spend Creator plan credits (1080p max), not API credits. Confirm with the user before `--yes` on anything over a short test.

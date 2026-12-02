@@ -94,6 +94,7 @@ function captionsFile(words, B, DUR, C, cap, fam, dir, lang) {
   const gHtml = groups.map((g, gi) => `<div class="cg" id="cg${gi}">${g.map((w, wi) => `<span class="cw" id="cw${gi}-${wi}">${w.text.replace(/[،,]$/, "")}</span>`).join(" ")}</div>`).join("\n");
   const gData = groups.map((g, gi) => ({ s: Math.max(0, g[0].start - 0.05), e: groups[gi + 1] ? Math.min(groups[gi + 1][0].start - 0.05, g.at(-1).end + 0.4) : DUR, w: g.map(w => [w.start, w.end]) }));
   const rgb = K.accent.replace("#", "").match(/../g).map(x => parseInt(x, 16)).join(",");
+  const rest = K.bg ?? `rgba(${rgb},0)`; // cap.bg: pill behind every word (light backgrounds)
   return { count: groups.length, html: `<!doctype html>
 <html lang="${lang}">
   <head><meta charset="UTF-8" /><title>captions</title></head>
@@ -118,9 +119,9 @@ function captionsFile(words, B, DUR, C, cap, fam, dir, lang) {
               tl.fromTo(el, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.08, ease: "power2.out" }, g.s);
               g.w.forEach(function (w, wi) {
                 var we = document.getElementById("cw" + gi + "-" + wi);
-                tl.set(we, { color: "#ffffff", backgroundColor: "rgba(${rgb},0)", scale: 1 }, g.s);
+                tl.set(we, { color: "#ffffff", backgroundColor: "${rest}", scale: 1 }, g.s);
                 tl.to(we, { color: "#0b141a", backgroundColor: "rgba(${rgb},1)", scale: 1.12, duration: 0.08, ease: "power2.out" }, w[0]);
-                tl.to(we, { color: "${K.accent}", backgroundColor: "rgba(${rgb},0)", scale: 1, duration: 0.12, ease: "power2.inOut" }, Math.max(w[0] + 0.1, w[1]));
+                tl.to(we, { color: "${K.accent}", backgroundColor: "${rest}", scale: 1, duration: 0.12, ease: "power2.inOut" }, Math.max(w[0] + 0.1, w[1]));
               });
               tl.to(el, { opacity: 0, duration: 0.06, ease: "power2.in" }, g.e - 0.06);
               tl.set(el, { opacity: 0, visibility: "hidden" }, g.e);

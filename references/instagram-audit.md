@@ -25,6 +25,8 @@
 4. **Length:** 10-11 s, one idea. Weak evidence: 1,260 average views against 1,004 for 13-15 s reels. The 0:09 reel flopped, so do not go shorter.
 5. **Posting:** Sunday first, one reel a day. All five top reels went out Sunday or Monday (average 1,211 views against 979 for Tuesday-Saturday, 6 reels each).
 
+6. **Series:** turn the winning hook into a signature series (`formats.md`, Signature series). First candidate: **"Stop paying for X"**: one paid tool or bill per episode, the free or cheaper replacement, the real saving. Format: pain to fix. The 9 Nov VPS reel counts as episode 1. Not tested yet: compare episodes 2-4 against the 1,095-view average of the other reels.
+
 ## Not verified
 
 - The activity chart does not name its time zone. The dip at the 6p slot suggests a US zone. If it is Pacific, the peak is about 7pm Cairo. Check the zone in the app before scheduling.

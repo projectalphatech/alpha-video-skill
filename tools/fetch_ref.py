@@ -7,7 +7,8 @@ usage:
 
 Per URL it writes into <out>/<site>-<id>/:
   video.mp4 (or audio.wav with --audio), info.json (title, uploader, duration, url),
-  subtitles if --subs, and unless --no-study: cuts.txt (shot change times) + sheet.jpg (one frame per shot).
+  subtitles if --subs, and unless --no-study: cuts.txt (shot change times) + sheet.jpg (one frame per shot),
+  and breakdown.md: facts filled in, analysis sections left for the agent (see references/formats.md).
 It appends one line per download to <out>/SOURCES.md.
 
 Other people's videos are for study only: never put their footage or music in a published reel.
@@ -50,6 +51,53 @@ def study(video, d):
                     f"select='eq(n,0)+gt(scene,{a.scene})',scale=216:-2,tile={cols}x{rows}:padding=4",
                     "-frames:v", "1", "-fps_mode", "vfr", os.path.join(d, "sheet.jpg")], check=False)
     return f"{shots} shots, avg {dur / shots:.2f}s"
+
+
+def breakdown(d, keep, note):
+    """Analysis template, one per reference. Never overwrites: the agent fills it in by hand."""
+    path = os.path.join(d, "breakdown.md")
+    if os.path.exists(path):
+        return
+    srt = next((os.path.join(d, n) for n in sorted(os.listdir(d)) if n.startswith("subs.") and n.endswith(".srt")), "")
+    words = ""
+    if srt:  # SRT text without numbers and timings
+        lines = open(srt, encoding="utf-8", errors="replace").read().splitlines()
+        words = " ".join(l for l in lines if l.strip() and not l.strip().isdigit() and "-->" not in l)
+    blank = "(fill in)"
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(f"""# Breakdown: {keep['title']}
+
+{keep['webpage_url']} by {keep['uploader']}. {keep['duration']} s, {keep['view_count']} views. {note}
+Study only unless it is ours. Buckets and entries: references/formats.md.
+
+## Transcript
+{words or "(no subtitles: rerun with --subs, or transcribe audio.wav)"}
+
+## Idea (one sentence)
+{blank}
+
+## Hook (0-2 s)
+- Spoken: {blank} (family from viral-hooks.md)
+- Visual: {blank} (entry from formats.md; mute and watch frame 0)
+
+## Format
+{blank}
+
+## Editing style
+{blank} (layout, cut pace from cuts.txt, caption style)
+
+## Story beats (time: beat)
+{blank}
+
+## Visual layout
+{blank} (face position, text zone, screen/B-roll share, colors)
+
+## Series?
+{blank} (recurring name, sting, episode number)
+
+## Steal this (structure only, never the footage)
+{blank}
+""")
 
 
 failed = 0
@@ -97,6 +145,7 @@ for url in a.urls:
     video = os.path.join(d, "video.mp4")
     if not a.audio and not a.no_study and os.path.exists(video):
         note = study(video, d)
+        breakdown(d, keep, note)
     with open(os.path.join(a.out, "SOURCES.md"), "a", encoding="utf-8") as f:
         f.write(f"- `{os.path.basename(d)}`: {keep['title']} by {keep['uploader']} ({keep['webpage_url']}). "
                 f"Study only unless it is ours.\n")

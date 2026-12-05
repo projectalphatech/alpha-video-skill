@@ -1,5 +1,23 @@
 [
  {
+  "id": "6191f910145c8e3c8f4aa1240669776d",
+  "name": "Adham Sobhy -- 4",
+  "group_id": "cedb878e60bd4952ae6ca30ae6706bd3",
+  "status": "completed",
+  "engines": [
+   "avatar_v",
+   "avatar_iv",
+   "avatar_iii",
+   "heygen-avatar-6",
+   "heygen-avatar-6-turbo"
+  ],
+  "preview_image_url": "https://resource2.heygen.ai/best_frame_selection/candidates/fe7f1b712ddc48daba29bab2957d10c8.jpg",
+  "preview_video_url": "https://resource2.heygen.ai/avatar/v3/6191f910145c8e3c8f4aa1240669776d/half/2.2/preview_video_target.mp4",
+  "outfit": "dark sweater red chair",
+  "angle": "front",
+  "energy": "teach"
+ },
+ {
   "id": "eb0b4603a98c447783d77204cfdc116f",
   "name": "Adham Sobhy -- 3",
   "group_id": "cedb878e60bd4952ae6ca30ae6706bd3",

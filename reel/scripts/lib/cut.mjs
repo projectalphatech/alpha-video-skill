@@ -37,7 +37,7 @@ export function gradeChain(face, src, g = {}) {
   // denoise smooths detail: skip it (grade.denoise false) on low-res or already-compressed footage
   return `[v]${g.denoise === false ? "" : "hqdn3d=2:1.5:4:3,"}split[o][b];[b]curves=all='${curve}'[lit];` +
     `color=c=black:s=${w}x${h}:d=1,format=yuv420p,geq=lum='${E}':cb='${E}':cr='${E}'[m];` +
-    `[o][lit][m]maskedmerge,${eq}${warm},curves=all='0/0 0.07/0.045 1/1',unsharp=5:5:0.4[vg]`;
+    `[o][lit][m]maskedmerge,${eq}${warm},curves=all='0/0 0.07/0.045 1/1',unsharp=5:5:${g.sharpen ?? 0.4}[vg]`;
 }
 
 export function cut(proj, cfg) {

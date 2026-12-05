@@ -17,7 +17,9 @@ usage:
 Every render spends HeyGen credits: without --yes it prints the seconds and stops.
 
 plan.json: {"shots": [{"text": "...", "look": "front calm", "motion": "small open-hand gestures"}, ...],
-            "aspect": "9:16"}   (optional "engine": "avatar_v"; a shot with "motion" uses avatar_v)
+            "aspect": "9:16"}   (optional "engine" on the plan or on a shot; a shot with "motion" uses avatar_v)
+Engines (A/B 2026-12-03): heygen-avatar-6 has the best mouth and is the default; avatar_v with no motion
+prompt moves the most naturally, so put "engine": "avatar_v" on shots where the body matters.
 shots writes outdir/take.mp4 (all shots joined, 1080x1920) + outdir/shots.json (start/end per shot).
 take.mp4 is a normal take for the reel engine: reel.mjs init "outdir/take.mp4" <project>.
 """
@@ -125,11 +127,11 @@ def render(audio, look, out, motion=None, aspect="9:16", engine=None):
             "title": os.path.basename(out), "aspect_ratio": aspect, "resolution": "1080p"}
     if motion and not engine:
         engine = "avatar_v"  # digital twins take motion_prompt only on Avatar V
-    if engine:  # none: the CLI picks heygen-avatar-6-turbo
-        body["engine"] = {"type": engine}
+    engine = engine or "heygen-avatar-6"  # best mouth in the 2026-12-03 A/B; with no engine the CLI sends the turbo
+    body["engine"] = {"type": engine}
     if motion:
         body["motion_prompt"] = motion
-    print("rendering on", look["id"], look["name"], "engine", engine or "cli default")
+    print("rendering on", look["id"], look["name"], "engine", engine)
     d = data_of(hg("video", "create", "-d", "-", "--wait", "--timeout", "30m", stdin=json.dumps(body)))
     vid = d.get("video_id") or d.get("id")
     if d.get("status") == "failed":
@@ -172,7 +174,7 @@ def shots(plan_path, outdir, yes):
     for i, (s, a, l) in enumerate(zip(sh, auds, picked)):
         c = os.path.join(outdir, f"shot{i:02d}.mp4")
         if not os.path.exists(c):
-            render(a, l, c, s.get("motion"), plan.get("aspect", "9:16"), plan.get("engine"))
+            render(a, l, c, s.get("motion"), plan.get("aspect", "9:16"), s.get("engine") or plan.get("engine"))
         clips.append(c)
     # same size + fps so the joins are clean
     n = len(clips)
@@ -214,7 +216,7 @@ ap.add_argument("out", nargs="?")
 ap.add_argument("--look")
 ap.add_argument("--motion")
 ap.add_argument("--aspect", default="9:16")
-ap.add_argument("--engine", default=None, help="avatar_v | avatar_iv | avatar_iii; default: CLI picks (avatar-6-turbo), avatar_v when --motion")
+ap.add_argument("--engine", default=None, help="heygen-avatar-6 (default, best mouth) | avatar_v (best body motion) | avatar_iv | avatar_iii; avatar_v when --motion")
 ap.add_argument("--yes", action="store_true")
 ap.add_argument("--selftest", action="store_true")
 a = ap.parse_args()

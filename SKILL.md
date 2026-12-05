@@ -48,7 +48,7 @@ Before building any video, write a brief: goal, spoken hook, visual hook, proof,
 
 ## Twin: HeyGen digital twin as the take
 
-`PY tools/twin.py`: the twin's looks speak with the ElevenLabs clone. It drives the `heygen` CLI (in `~/.local/bin`) signed in with `heygen auth login --oauth`, so renders bill the Creator plan. A `motion` prompt switches the shot to the Avatar V engine.
+`PY tools/twin.py`: the twin's looks speak with the ElevenLabs clone. It drives the `heygen` CLI (in `~/.local/bin`) signed in with `heygen auth login --oauth`, so renders bill the Creator plan. Default engine is `heygen-avatar-6` (best mouth); set `"engine": "avatar_v"` on a shot for more natural body motion. A `motion` prompt also switches the shot to Avatar V.
 1. Run `twin.py sync` once and again after every new look. Tag outfit/angle/energy in `twin/looks.json`.
 2. Write the script one line per shot in `plan.json`. Each shot has its own `look` and an optional `motion` prompt.
 3. Run `twin.py shots plan.json out/`. It makes the voice, prints the seconds and stops. Check the voice. Ask the user, because renders cost credits, then run again with `--yes`.

@@ -19,6 +19,12 @@ The voice is always the ElevenLabs clone.
 
 A twin only moves the way its training footage moves. If a look was recorded stiff, it stays stiff, and a motion prompt can only nudge it.
 
+## Quality defaults (A/B 2026-12-03)
+
+- Mouth: `heygen-avatar-6` won the lip-sync test and is the default engine.
+- Body: `avatar_v` with no motion prompt looked more natural than with one. Add `"engine": "avatar_v"` to wider shots where the hands show; leave `motion` out unless a shot needs a specific gesture.
+- Change look every shot, never the same look twice in a row. Keep shots 3-6 s.
+
 ## Recording a look (training footage)
 
 - 2-5 min of natural talking, continuous, looking into the lens. Talk about anything.

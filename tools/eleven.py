@@ -54,6 +54,7 @@ ap.add_argument("--model", default="eleven_multilingual_v2")
 ap.add_argument("--sec", type=float, default=None)
 ap.add_argument("--influence", type=float, default=0.4)
 ap.add_argument("--lang", default=None)
+ap.add_argument("--stability", type=float, default=0.5, help="tts: lower = more expressive, higher = steadier")
 ap.add_argument("--prev", default=None, help="tts: text spoken before this line (smooth joins when a script is split)")
 ap.add_argument("--next", default=None, help="tts: text spoken after this line")
 a = ap.parse_args()
@@ -68,7 +69,7 @@ if a.cmd == "voices":
 elif a.cmd == "tts":
     if not a.voice:
         sys.exit("Need --voice or ELEVENLABS_VOICE_ID.")
-    body = {"text": text, "model_id": a.model, "voice_settings": {"stability": 0.5, "similarity_boost": 0.8}}
+    body = {"text": text, "model_id": a.model, "voice_settings": {"stability": a.stability, "similarity_boost": 0.8}}
     if a.prev:
         body["previous_text"] = a.prev
     if a.next:

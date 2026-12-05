@@ -1,5 +1,6 @@
 // Reel engine: split screen (speaker on top, or at the bottom with layout: "camBottom"), or layout: "full" (speaker fills the
-// frame, graphics on top, cfg.portrait windows shrink the face into a portrait over a screen scene). Crop, jump-cut zooms, punches, flashes,
+// frame, graphics on top, cfg.portrait windows shrink the face into a portrait over a screen scene), or layout: "card" (speaker
+// in an outlined card on a flat stage; cfg.cardMoves switch it between cfg.card.big and cfg.card.small). Crop, jump-cut zooms, punches, flashes,
 // karaoke captions), explainer scenes at the bottom, SFX and a ducked music bed.
 // Everything video-specific comes from the project's reel.config.mjs.
 import fs from "node:fs";
@@ -149,7 +150,7 @@ export function build(proj, cfg, { sfxLen = {} } = {}) {
   const B = h.B;
   // camBottom: explainer scenes on top, speaker at the bottom
   // full: speaker fills the frame, scenes are a transparent overlay on top of the face
-  const full = cfg.layout === "full", camH = full ? 1920 : 960;
+  const card = cfg.layout === "card", full = cfg.layout === "full" || card, camH = full ? 1920 : 960;
   const camTop = cfg.layout === "camBottom" ? 960 : 0, stageTop = full ? 0 : 960 - camTop;
   const base = baseCss(C, dir, fam, stageTop, camH);
 
@@ -181,11 +182,17 @@ export function build(proj, cfg, { sfxLen = {} } = {}) {
   const portraits = full && cfg.portrait ? cfg.portrait(h, B) : [];
   const pb = { w: 600, h: 760, scale: 0.6, y: 1318, radius: 60, ...(cfg.portraitBox || {}) };
   const pbox = { left: 540 - pb.w * pb.scale / 2, top: pb.y - pb.h * pb.scale / 2, w: pb.w * pb.scale, h: pb.h * pb.scale };
-  const hosts = scenes.map(s => `      <div id="h-${s.id}" class="clip" data-composition-id="${s.id}" data-composition-src="compositions/${s.id}.html" data-start="${s.start.toFixed(3)}" data-duration="${s.dur.toFixed(3)}" data-track-kind="graphics" data-track-index="2"></div>`).join("\n");
+  const hosts = scenes.map(s => `      <div id="h-${s.id}" class="clip" data-composition-id="${s.id}" data-composition-src="compositions/${s.id}.html" data-start="${s.start.toFixed(3)}" data-duration="${s.dur.toFixed(3)}" data-track-kind="graphics" data-track-index="${s.track ?? 2}"${s.z != null ? ` style="z-index:${s.z}"` : ""}></div>`).join("\n");
+  // card layout: #cam is the card box (border + hard shadow keep their weight), #camfit scales the picture with it
+  const cd = card ? { radius: 44, border: 8, shadow: 16, ...cfg.card } : null;
+  const cardMoves = card && cfg.cardMoves ? cfg.cardMoves(h, B) : [];
+  const box = b => `left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;transform:rotate(${b.rot ?? 0}deg)`;
 
-  const SFXLEN = { pop: 0.7, whoosh: 0.6, click: 0.4, impact: 2.1, chime: 2.5, typing: 1.5, ...sfxLen };
+  const SFXLEN = { pop: 0.7, whoosh: 0.6, click: 0.4, impact: 2.1, chime: 2.5, typing: 1.5, ...cfg.sfxLen, ...sfxLen };
   const cues = (cfg.sfx ? cfg.sfx(h, B) : []).filter(([, t]) => t < DUR - 0.05);
-  const sfxHtml = cues.map(([n, t, v], i) => `      <audio id="sfx-${i}" class="clip" data-start="${Math.max(0, t).toFixed(3)}" data-duration="${Math.min(SFXLEN[n] ?? 1, DUR - Math.max(0, t)).toFixed(2)}" data-track-index="${5 + (i % 2)}" data-volume="${v}" data-audio-group="sfx" src="assets/sfx/${n}.mp3"></audio>`).join("\n");
+  // greedy lanes from track 5 up: overlapping cues never share a track
+  const laneEnd = [];
+  const sfxHtml = cues.map(([n, t, v], i) => { const st = Math.max(0, t), d = Math.min(SFXLEN[n] ?? 1, DUR - st); let ln = laneEnd.findIndex(e => e <= st); if (ln < 0) ln = laneEnd.length; laneEnd[ln] = st + d; return `      <audio id="sfx-${i}" class="clip" data-start="${st.toFixed(3)}" data-duration="${d.toFixed(2)}" data-track-index="${5 + ln}" data-volume="${v}" data-audio-group="sfx" src="assets/sfx/${n}.mp3"></audio>`; }).join("\n");
 
   let bgm = "";
   if (fs.existsSync(P("assets/bgm/bed.m4a"))) {
@@ -206,7 +213,13 @@ export function build(proj, cfg, { sfxLen = {} } = {}) {
       * { margin: 0; padding: 0; box-sizing: border-box; }
       html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: ${C.bg}; }
       #root { position: relative; width: 1080px; height: 1920px; font-family: "${fam}", sans-serif; }
-      #panel { display: ${full ? "none" : "block"}; position: absolute; left: 0; right: 0; top: ${stageTop}px; height: 960px; background: radial-gradient(900px 500px at 50% 30%, ${C.panelGlow ?? "#143225"} 0%, ${C.bg} 70%); }
+      ${card ? `#panel { position: absolute; inset: 0; background: ${C.stage ?? "radial-gradient(1200px 1400px at 50% 40%, #FFFFFF 0%, #E9E7E2 100%)"}; }
+      #cam { position: absolute; ${box(cd.big)}; overflow: hidden; background: #000; border: ${cd.border}px solid ${C.ink}; border-radius: ${cd.radius}px; box-shadow: ${cd.shadow}px ${cd.shadow}px 0 ${C.ink}; z-index: 5; }
+      #camfit { position: absolute; left: 0; top: 0; width: ${cd.big.w}px; height: ${cd.big.h}px; transform-origin: 0 0; }
+      #camzoom { position: absolute; left: ${cd.big.w / 2 - cd.border - face.x}px; top: ${cd.faceY - face.y}px; width: ${cfg.srcW}px; height: ${cfg.srcH}px; }
+      #talk { width: ${cfg.srcW}px; height: ${cfg.srcH}px; display: block; }
+      #flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+      #h-captions { z-index: 30; }` : `#panel { display: ${full ? "none" : "block"}; position: absolute; left: 0; right: 0; top: ${stageTop}px; height: 960px; background: radial-gradient(900px 500px at 50% 30%, ${C.panelGlow ?? "#143225"} 0%, ${C.bg} 70%); }
       #cam { position: absolute; left: 0; top: ${camTop}px; width: 1080px; height: ${camH}px; overflow: hidden; background: #000; }
       #camzoom { position: absolute; left: ${540 - face.x}px; top: ${faceY - face.y}px; width: ${cfg.srcW ?? 1920}px; height: ${cfg.srcH ?? 1080}px; }
       #talk { width: ${cfg.srcW ?? 1920}px; height: ${cfg.srcH ?? 1080}px; display: block; }
@@ -214,16 +227,16 @@ export function build(proj, cfg, { sfxLen = {} } = {}) {
       #camshade { position: absolute; left: 0; right: 0; top: ${camTop}px; height: 300px; background: linear-gradient(rgba(5,10,14,.72), rgba(5,10,14,0)); }
       #pframe { position: absolute; left: ${pbox.left - 6}px; top: ${pbox.top - 6}px; width: ${pbox.w + 12}px; height: ${pbox.h + 12}px; border: 6px solid ${C.green}; border-radius: ${pb.radius * pb.scale + 6}px; box-shadow: 0 0 40px ${C.green}66; opacity: 0; z-index: 25; }
       #h-captions { z-index: 30; }
-      #seam { position: absolute; left: 0; right: 0; top: 957px; height: 6px; background: ${C.green}; box-shadow: 0 0 30px ${C.green}; }
+      #seam { position: absolute; left: 0; right: 0; top: 957px; height: 6px; background: ${C.green}; box-shadow: 0 0 30px ${C.green}; }`}
     </style>
   </head>
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="${DUR}" data-width="1080" data-height="1920">
       <div id="panel"></div>
-      <div id="cam">
+      <div id="cam">${card ? `<div id="camfit">` : ""}
         <div id="camzoom">
           <video id="talk" class="clip" data-start="0" data-duration="${DUR}" data-track-index="0" data-has-audio="true" src="assets/talk.mp4"></video>
-        </div>
+        </div>${card ? `</div>` : ""}
         <div id="flash"></div>
       </div>
       ${camTop ? `<div id="camshade"></div>` : ""}
@@ -275,6 +288,13 @@ ${bgm}
             tl.set(cam, { zIndex: 0 }, w[1]);
           });
         }
+        // card moves [t, "big" | "small"]: the box animates layout so the outline keeps its weight
+        var CM = ${JSON.stringify(cardMoves)}, CD = ${JSON.stringify(cd)};
+        CM.forEach(function (m) {
+          var b = CD[m[1]];
+          tl.to("#cam", { x: b.x - CD.big.x, y: b.y - CD.big.y, width: b.w, height: b.h, rotation: b.rot || 0, duration: 0.4, ease: "power3.inOut" }, m[0]);
+          tl.to("#camfit", { scale: b.w / CD.big.w, duration: 0.4, ease: "power3.inOut" }, m[0]);
+        });
         window.__timelines = window.__timelines || {};
         window.__timelines["main"] = tl;
       })();

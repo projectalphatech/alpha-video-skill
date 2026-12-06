@@ -1,0 +1,74 @@
+[
+ {
+  "id": "6191f910145c8e3c8f4aa1240669776d",
+  "name": "Adham Sobhy -- 4",
+  "group_id": "cedb878e60bd4952ae6ca30ae6706bd3",
+  "status": "completed",
+  "engines": [
+   "avatar_v",
+   "avatar_iv",
+   "avatar_iii",
+   "heygen-avatar-6",
+   "heygen-avatar-6-turbo"
+  ],
+  "preview_image_url": "https://resource2.heygen.ai/best_frame_selection/candidates/fe7f1b712ddc48daba29bab2957d10c8.jpg",
+  "preview_video_url": "https://resource2.heygen.ai/avatar/v3/6191f910145c8e3c8f4aa1240669776d/half/2.2/preview_video_target.mp4",
+  "outfit": "dark sweater red chair",
+  "angle": "front",
+  "energy": "teach"
+ },
+ {
+  "id": "eb0b4603a98c447783d77204cfdc116f",
+  "name": "Adham Sobhy -- 3",
+  "group_id": "cedb878e60bd4952ae6ca30ae6706bd3",
+  "status": "completed",
+  "engines": [
+   "avatar_v",
+   "avatar_iv",
+   "avatar_iii",
+   "heygen-avatar-6",
+   "heygen-avatar-6-turbo"
+  ],
+  "preview_image_url": "https://resource2.heygen.ai/best_frame_selection/candidates/afcf830ba05e47f99194416b0a0d65ae.jpg",
+  "preview_video_url": "https://resource2.heygen.ai/avatar/v3/eb0b4603a98c447783d77204cfdc116f/half/2.2/preview_video_target.mp4",
+  "outfit": "black sweatshirt",
+  "angle": "close",
+  "energy": "teach"
+ },
+ {
+  "id": "d17b7d94c96e465a81e144f4eda8b9bf",
+  "name": "Adham Sobhy -- 2",
+  "group_id": "cedb878e60bd4952ae6ca30ae6706bd3",
+  "status": "completed",
+  "engines": [
+   "avatar_v",
+   "avatar_iv",
+   "avatar_iii",
+   "heygen-avatar-6",
+   "heygen-avatar-6-turbo"
+  ],
+  "preview_image_url": "https://resource2.heygen.ai/best_frame_selection/candidates/a921d075e1024b4bb3e5d4d3b23b541b.jpg",
+  "preview_video_url": "https://resource2.heygen.ai/avatar/v3/d17b7d94c96e465a81e144f4eda8b9bf/half/2.2/preview_video_target.mp4",
+  "outfit": "yellow tee mic",
+  "angle": "front",
+  "energy": "hype"
+ },
+ {
+  "id": "fdd3f482a23d4fc19ba709055d8c335e",
+  "name": "Adham Sobhy -- 1",
+  "group_id": "cedb878e60bd4952ae6ca30ae6706bd3",
+  "status": "completed",
+  "engines": [
+   "avatar_v",
+   "avatar_iv",
+   "avatar_iii",
+   "heygen-avatar-6",
+   "heygen-avatar-6-turbo"
+  ],
+  "preview_image_url": "https://resource2.heygen.ai/best_frame_selection/candidates/f8d1678b1bf34acab7fa96059814c2fe.jpg",
+  "preview_video_url": "https://resource2.heygen.ai/avatar/v3/fdd3f482a23d4fc19ba709055d8c335e/half/2.2/preview_video_target.mp4",
+  "outfit": "striped polo chair",
+  "angle": "wide",
+  "energy": "calm"
+ }
+]

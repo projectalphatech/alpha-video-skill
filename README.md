@@ -8,7 +8,14 @@ Made by [Project Alpha](https://projectalpha.tech).
 
 ## Install
 
-Clone it into your agent's skills folder:
+Claude Code plugin (adds `/alpha-video:new <idea>`, which reads the whole skill and plans the video with you first):
+
+```
+/plugin marketplace add projectalphatech/alpha-video-skill
+/plugin install alpha-video@alpha-video
+```
+
+Or clone it into your agent's skills folder:
 
 ```bash
 # Claude Code

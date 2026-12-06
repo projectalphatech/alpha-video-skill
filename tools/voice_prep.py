@@ -32,7 +32,9 @@ se = [float(x) for x in re.findall(r"silence_end: (-?[\d.]+)", log)]
 words = json.load(open(a.raw, encoding="utf-8"))
 fixes = json.load(open(a.fixes, encoding="utf-8")) if a.fixes else {}
 
-last_voice = max([s for s in ss if s < dur - 0.2] or [dur])
+# final silence = one that runs to the end of the file; a mid-take pause is not the end
+ends = se + [dur] * (len(ss) - len(se))
+last_voice = next((s0 for s0, s1 in zip(ss, ends) if s1 >= dur - 0.05 and s0 < dur - 0.2), dur)
 words = [w for w in words if w["start"] < last_voice - 0.02]
 
 segs, cur = [], 0.0

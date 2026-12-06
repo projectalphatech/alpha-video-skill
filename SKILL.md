@@ -15,9 +15,10 @@ First time on a machine: `node SKILL/reel/scripts/reel.mjs setup` (needs ffmpeg,
 | A video of themselves talking | **A1. Talking head**: the `reel/` engine |
 | An audio file of their voice (voice note, podcast clip) | **A2. Voice only**: full-screen scenes driven by the words |
 | A website, product or idea, with no footage | **B. Code only**: HyperFrames |
+| No recording, but they want themselves on camera | **Twin**: HeyGen digital twin as the take, then A1 |
 
-The user pastes a reel/video URL as a reference ("make it like this")? Fetch it first with `tools/fetch_ref.py`, read `cuts.txt` and `sheet.jpg`, and copy the pacing and structure, never the footage.
-Before building any video, write a 5-line brief: goal, hook, proof, call to action, format. For the hook, pick 3 candidates from `references/viral-hooks.md` and let the user choose. Then confirm the plan with the user. **Understand the recording first**: transcribe it, read every line and map it to beats before designing anything.
+The user pastes a reel/video URL as a reference ("make it like this")? Fetch it first with `tools/fetch_ref.py`, read `cuts.txt` and `sheet.jpg`, fill in its `breakdown.md` (idea, hook, format, style, beats, layout), and copy the pacing and structure, never the footage.
+Before building any video, write a brief: goal, spoken hook, visual hook, proof, call to action, format, editing style, series (or none). For the spoken hook, pick 3 candidates from `references/viral-hooks.md` and let the user choose. Visual hook, format, editing style and series come from `references/formats.md`. For an @sharkawyai reel, apply the 6 rules in `references/instagram-audit.md` to the brief (pain-first hook, something to save, plain-word keyword, 10-11 s, Sunday first, series). Write the goal as one sentence: "After this video the viewer understands that ___." If the blank needs a paragraph, narrow the topic. Then confirm the plan with the user. **Understand the recording first**: transcribe it, read every line and map it to beats before designing anything.
 
 ## Mode A1: talking head
 
@@ -45,6 +46,16 @@ Before building any video, write a 5-line brief: goal, hook, proof, call to acti
 6. Run `npx hyperframes check --json --timeout 30000` (0 errors), then snapshots, then preview, then render.
 7. RTL captions: merge multi-word Latin names (e.g. "Claude Code") into one token, or their order flips.
 
+## Twin: HeyGen digital twin as the take
+
+`PY tools/twin.py`: the twin's looks speak with the ElevenLabs clone. It drives the `heygen` CLI (in `~/.local/bin`) signed in with `heygen auth login --oauth`, so renders bill the Creator plan. Default engine is `heygen-avatar-6` (best mouth); set `"engine": "avatar_v"` on a shot for more natural body motion. A `motion` prompt also switches the shot to Avatar V.
+1. Run `twin.py sync` once and again after every new look. Tag outfit/angle/energy in `twin/looks.json`.
+2. Write the script one line per shot in `plan.json`. Each shot has its own `look` and an optional `motion` prompt.
+3. Run `twin.py shots plan.json out/`. It makes the voice, prints the seconds and stops. Check the voice. Ask the user, because renders cost credits, then run again with `--yes`.
+4. `out/take.mp4` is a normal take: continue Mode A1 from `init`. `out/shots.json` has each shot's start and end.
+Single line: `twin.py say "<text>" out.mp4 --look "main hype" --yes`. To use their own voice note: `twin.py audio note.mp3 out.mp4 --look ...`.
+What to record for more looks, angles and gestures: `references/twin-recording.md`.
+
 ## Mode B: code only (HyperFrames)
 
 Engine: [HyperFrames](https://github.com/heygen-com/hyperframes) (`npx hyperframes`). Install its agent skills too: they hold the render contract.
@@ -54,9 +65,10 @@ Engine: [HyperFrames](https://github.com/heygen-com/hyperframes) (`npx hyperfram
 - Film looks: [lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar) styles.
 - References before building: [prompt-motion.com](https://prompt-motion.com/) is a gallery of Claude-made motion videos with the prompt behind each one. Filter by category (Product UI, Phone, Charts, Diagrams, Kinetic type, Particles, Code...), watch 2-3 close to the brief, then adapt their prompts. Each page is server-rendered: `curl -sL https://prompt-motion.com/<slug>` holds the prompt text; the home page lists every `/<slug>`.
 
-Pipeline: story, then look, then build, then voice, then music, then beat grid, then SFX on cues, then check/snap, then the user's OK, then render (-14 LUFS).
+Pipeline: story, then voice, then look, then build to the voice's word timings, then music, then beat grid, then SFX on cues, then check/snap, then the user's OK, then render (-14 LUFS).
 Use named camera moves instead of the word "cinematic": dolly push, crash zoom, slow orbit, whip pan.
 Camera moves and cuts by story beat: `references/camera-and-cuts.md`. The `PA.*` blocks (snap zoom, crane, dutch tilt, POV mask, tape pull, stamp cut...) live in `studio/blocks/pa-motion.js`; the reel engine loads them into every scene. The rest come from the registry.
+How moves should feel (timing by weight, eases, wind-up, overshoot, stagger, landing on the word): `references/motion-rules.md`.
 
 ## Toolbox
 
@@ -72,7 +84,7 @@ Camera moves and cuts by story beat: `references/camera-and-cuts.md`. The `PA.*`
 | Local music bed | `PY reel/scripts/py/bgm.py out.wav "<prompt>" 28` (MusicGen, ~5 min CPU) |
 | Beat grid / procedural SFX | `PY studio/scripts/beats.py <music>` gives `cues.json`; `studio/scripts/sfx_mix.py` |
 | Split voice and music | `PY tools/stems.py <file>` (Demucs) |
-| Reference / own posted video from a URL | `python -I tools/fetch_ref.py <url> --out <project>/refs` gives `video.mp4`, `info.json`, `cuts.txt` (shot times, avg shot length), `sheet.jpg` (one frame per shot). `--audio` WAV only, `--subs` captions, `--cookies chrome` for Instagram/Facebook. Needs `pip install -U "yt-dlp[default]"`; update it monthly |
+| Reference / own posted video from a URL | `python -I tools/fetch_ref.py <url> --out <project>/refs` gives `video.mp4`, `info.json`, `cuts.txt` (shot times, avg shot length), `sheet.jpg` (one frame per shot), `breakdown.md` (analysis to fill in). `--audio` WAV only, `--subs` captions, `--cookies chrome` for Instagram/Facebook. Needs `pip install -U "yt-dlp[default]"`; update it monthly |
 | 3D title | `blender -b --factory-startup -P blender/logo3d.py -- --text "..." --out <short dir>`, then a VP9-alpha webm |
 
 Keys (optional) live in `~/.alpha-video/.env`: `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`. Never commit them.
@@ -81,10 +93,12 @@ Keys (optional) live in `~/.alpha-video/.env`: `ELEVENLABS_API_KEY`, `ELEVENLABS
 
 - Never cut a word's tail. Cut on audio level, not on Whisper word ends.
 - No invented numbers, testimonials or names on screen.
+- Explainers: every fact in the script goes in `research.md` with the URL it came from. If a fact has no source, delete the sentence.
+- Voice first: the voice sets the video's length. Never build a timeline and squeeze the voice into it.
 - Use only licensed assets: MIT/CC0/CC BY/OFL, or your own generated ones. Credit CC BY.
 - Videos fetched with `fetch_ref.py` are for study (pacing, hooks, captions) unless they are ours. Never put their footage or music in a published reel.
 - Look at frames around every cut before the final render. A fast effect can fall between frames.
 - Vertical text stays between y 168 and 1330 px, because the app's UI covers the rest.
 - On Windows, render with `--no-browser-gpu` if GPU capture times out. Keep Blender output paths short (under 260 characters).
 
-More: `references/reel-lessons.md` (why each reel rule exists), `references/toolbox.md` (every tool reviewed, with licences).
+More: `references/formats.md` (visual hooks, formats, editing styles, signature series), `references/reel-lessons.md` (why each reel rule exists), `references/toolbox.md` (every tool reviewed, with licences).

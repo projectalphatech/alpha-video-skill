@@ -18,7 +18,7 @@ First time on a machine: `node SKILL/reel/scripts/reel.mjs setup` (needs ffmpeg,
 | No recording, but they want themselves on camera | **Twin**: HeyGen digital twin as the take, then A1 |
 
 The user pastes a reel/video URL as a reference ("make it like this")? Fetch it first with `tools/fetch_ref.py`, read `cuts.txt` and `sheet.jpg`, fill in its `breakdown.md` (idea, hook, format, style, beats, layout), and copy the pacing and structure, never the footage.
-Before building any video, write a brief: goal, spoken hook, visual hook, proof, call to action, format, editing style, series (or none). For the spoken hook, pick 3 candidates from `references/viral-hooks.md` and let the user choose. Visual hook, format, editing style and series come from `references/formats.md`. For an @sharkawyai reel, apply the 6 rules in `references/instagram-audit.md` to the brief (pain-first hook, something to save, plain-word keyword, 10-11 s, Sunday first, series). Then confirm the plan with the user. **Understand the recording first**: transcribe it, read every line and map it to beats before designing anything.
+Before building any video, write a brief: goal, spoken hook, visual hook, proof, call to action, format, editing style, series (or none). For the spoken hook, pick 3 candidates from `references/viral-hooks.md` and let the user choose. Visual hook, format, editing style and series come from `references/formats.md`. For an @sharkawyai reel, apply the 6 rules in `references/instagram-audit.md` to the brief (pain-first hook, something to save, plain-word keyword, 10-11 s, Sunday first, series). Write the goal as one sentence: "After this video the viewer understands that ___." If the blank needs a paragraph, narrow the topic. Then confirm the plan with the user. **Understand the recording first**: transcribe it, read every line and map it to beats before designing anything.
 
 ## Mode A1: talking head
 
@@ -65,7 +65,7 @@ Engine: [HyperFrames](https://github.com/heygen-com/hyperframes) (`npx hyperfram
 - Film looks: [lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar) styles.
 - References before building: [prompt-motion.com](https://prompt-motion.com/) is a gallery of Claude-made motion videos with the prompt behind each one. Filter by category (Product UI, Phone, Charts, Diagrams, Kinetic type, Particles, Code...), watch 2-3 close to the brief, then adapt their prompts. Each page is server-rendered: `curl -sL https://prompt-motion.com/<slug>` holds the prompt text; the home page lists every `/<slug>`.
 
-Pipeline: story, then look, then build, then voice, then music, then beat grid, then SFX on cues, then check/snap, then the user's OK, then render (-14 LUFS).
+Pipeline: story, then voice, then look, then build to the voice's word timings, then music, then beat grid, then SFX on cues, then check/snap, then the user's OK, then render (-14 LUFS).
 Use named camera moves instead of the word "cinematic": dolly push, crash zoom, slow orbit, whip pan.
 Camera moves and cuts by story beat: `references/camera-and-cuts.md`. The `PA.*` blocks (snap zoom, crane, dutch tilt, POV mask, tape pull, stamp cut...) live in `studio/blocks/pa-motion.js`; the reel engine loads them into every scene. The rest come from the registry.
 How moves should feel (timing by weight, eases, wind-up, overshoot, stagger, landing on the word): `references/motion-rules.md`.
@@ -93,6 +93,8 @@ Keys (optional) live in `~/.alpha-video/.env`: `ELEVENLABS_API_KEY`, `ELEVENLABS
 
 - Never cut a word's tail. Cut on audio level, not on Whisper word ends.
 - No invented numbers, testimonials or names on screen.
+- Explainers: every fact in the script goes in `research.md` with the URL it came from. If a fact has no source, delete the sentence.
+- Voice first: the voice sets the video's length. Never build a timeline and squeeze the voice into it.
 - Use only licensed assets: MIT/CC0/CC BY/OFL, or your own generated ones. Credit CC BY.
 - Videos fetched with `fetch_ref.py` are for study (pacing, hooks, captions) unless they are ours. Never put their footage or music in a published reel.
 - Look at frames around every cut before the final render. A fast effect can fall between frames.

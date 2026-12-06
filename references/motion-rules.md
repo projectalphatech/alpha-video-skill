@@ -31,11 +31,14 @@ Speed tells the viewer how heavy and how important a thing is.
 7. **Squash on impact.** Something that lands or gets hit compresses for 2 frames (`scaleX: 1.12, scaleY: 0.88`) and then springs back. Keep the area the same: if one axis grows, the other shrinks.
 8. **One focus at a time (staging).** One element moves per beat. Everything else holds, or dims to 40-60% opacity or gets a 2-4 px blur. If two things must move together, give one 2 times more motion than the other.
 
+9. **One key light per scene.** Graphics scenes get one brightest area, and it is the subject of the line. Write it as a real value: a radial gradient behind the subject, a glow, an emissive surface. Everything else falls off to 50-70% brightness. Two elements equally bright? Dim one. Even light across the frame reads flat. (Footage scenes: the face key light already does this.)
+
 ## Sync
 
 - An element lands on the word, not after it. Start its tween 0.1-0.15 s before the word starts in the transcript, so the settle meets the word.
 - Hits (snap zoom, stamp, slam) land exactly on a beat from the beat grid. Put the SFX at the moment of landing, not at the tween start.
 - After a big hit, hold everything still for 0.2-0.4 s. The pause makes the hit read.
+- Outside that hold, the frame is never frozen while the voice talks. A line longer than about 1.5 s gets a slow drift on the scene: scale 1.00 to 1.03, or 10-20 px of parallax on the background, with `sine.inOut`. The drift is the camera, so it does not break rule 8.
 
 ## Fixes for things that look wrong
 
@@ -46,3 +49,5 @@ Speed tells the viewer how heavy and how important a thing is.
 | Busy, can't read | many things moving at once | rule 8, longer holds |
 | Mushy hits | no wind-up, no pause after | rule 2, the 0.2-0.4 s hold |
 | Stiff group | stagger too even, same ease on every element | rule 5 |
+| Flat, "template" | even light, no subject | rule 9 |
+| Dead frame mid-sentence | everything landed and stopped | slow scene drift (Sync) |

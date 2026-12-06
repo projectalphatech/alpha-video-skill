@@ -1,0 +1,9 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "alpha-video",
+  "description": "Project Alpha Tech video skill.",
+  "owner": { "name": "Project Alpha Tech", "url": "https://github.com/projectalphatech" },
+  "plugins": [
+    { "name": "alpha-video", "description": "Make videos fully in code, and plan each new video with the whole skill loaded.", "source": "./", "category": "productivity" }
+  ]
+}

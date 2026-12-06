@@ -1,0 +1,15 @@
+{
+  "name": "alpha-video",
+  "version": "1.0.0",
+  "description": "Make videos fully in code: talking-head reels, voice-only reels, HeyGen twin reels and code-only motion graphics (HyperFrames, Remotion, Blender). /alpha-video:new reads the whole skill and plans a new video with you.",
+  "author": {
+    "name": "Project Alpha Tech",
+    "url": "https://github.com/projectalphatech"
+  },
+  "repository": "https://github.com/projectalphatech/alpha-video-skill",
+  "license": "MIT",
+  "skills": [
+    "./"
+  ],
+  "mcpServers": {}
+}

@@ -76,7 +76,8 @@ How moves should feel (timing by weight, eases, wind-up, overshoot, stagger, lan
 |---|---|
 | Transcribe, word timings | `PY reel/scripts/py/transcribe.py <media> words.json transcript.md --lang ar --prompt "names"` |
 | Cut fillers + silences (review first) | `PY -I tools/declutter.py plan <video> --prompt "names"`, then `review <dir>`, then `render <dir>`. `--fillers "يعني"` always cuts a word |
-| Voiceover | `PY tools/eleven.py tts @script.txt voice.mp3`. Transcribe it back to check names |
+| Voiceover | `PY tools/eleven.py tts @script.txt voice.mp3`. Transcribe it back to check names. Audio tags (`[excited]`) only with `--model eleven_v4` or `eleven_v3`: v2 reads them aloud |
+| Cover / background image (free) | Cloudflare FLUX.2 klein via a Worker AI binding. Cut a person out of a still: `rembg i -m birefnet-portrait`. See `references/toolbox.md` #20-21 |
 | Generated SFX / music | `PY tools/eleven.py sfx "glass whoosh" out.mp3 --sec 2` / `music "<prompt>" bed.mp3 --sec 30` |
 | Free real SFX (CC0) | `python tools/openverse.py audio "camera shutter" --cc0 --max-sec 4 --get 1 --out ~/.alpha-video/sfx` |
 | Free images (CC) | `python tools/openverse.py image "<query>" --get 2 --out assets/img`. Credits go to `CREDITS.md` |

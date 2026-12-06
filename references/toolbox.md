@@ -28,6 +28,17 @@ Verdict: **IN** = wired into this skill. **ENGINE** = installed plugin this skil
 | 11 | ElevenLabs API | paid account | IN | `tools/eleven.py`: TTS (multilingual v2), sound generation and music. The key goes in `~/.alpha-video/.env`. |
 | 18 | HeyGen API v3 (digital twin) | paid API credits | IN | Added 2026-12-02. `tools/twin.py`: lists the twin's looks, uploads ElevenLabs audio and renders lip-synced avatar video (Avatar 6 by default, Avatar V per shot or with `motion_prompt`). Multi-look shot plans become one take. Runs the `heygen` CLI v0.13 Windows build (static.heygen.ai/cli, not in the docs) with OAuth, so it bills the Creator plan; the API key has no API credits. Guide: `references/twin-recording.md`. |
 
+### Added 2026-12-07 (research + tests: `alpha-content/research/2026-12-07-ai-content-tools/`)
+
+| # | Tool | Licence | Verdict | How we use it |
+|---|---|---|---|---|
+| 19 | ElevenLabs **Eleven v4** (`eleven_v4`, `eleven_v4_turbo`) and SFX v3 | paid plan | IN (pick by ear) | Same 1 credit/char as v2 and on our plan. v4 and v3 act audio tags like `[excited]`; **v2 reads tags aloud**, so never put tags in a v2 script. Run `eleven.py tts ... --model eleven_v4`. The default stays v2 until Adham picks between v2, v3 and v4 for Egyptian. |
+| 20 | Cloudflare Workers AI `@cf/black-forest-labs/flux-2-klein-4b` | Apache-2.0 weights (per BFL) | IN | Free covers and backgrounds (10k neurons/day). Run a tiny Worker with an `[ai]` binding under `wrangler dev --remote` and send it multipart `prompt/width/height`. Example: `research/.../tests/cover/worker/`. Photoreal output is good. 1080x1920 comes back as 1072x1920 in ≈10 s. Hands break in flat-graphic styles. Add titles in HyperFrames, never in the image. |
+| 21 | [danielgatis/rembg](https://github.com/danielgatis/rembg) | MIT code | IN (stills only) | Cuts a person out of a frame for covers, thumbnails and Blob-style cut-outs. Venv: `~/.alpha-video/rembg-venv`. Run `rembg i -m birefnet-portrait in.png out.png` (≈25 s/frame on CPU). **Always pass `-m`**: the default `bria-rmbg` needs a paid licence. Not for video on this PC (u2net is fast but leaves halos). |
+| 22 | [krisyangdev/motionboard](https://github.com/krisyangdev/motionboard) | MIT (music CC BY 4.0) | REF | 120 HyperFrames shot recipes (match cuts, logo reveals, liquid glass), mostly 16:9 launch films. Before hand-building an effect, search its `recipes/index.md` and adapt the source. Not installed as a skill. |
+| - | HeyGen Creative Studio (Veo 3.1, Wan, Hailuo, LTX), ElevenLabs Dubbing, Scribe v3 | plan credits | OPT | B-roll clips, EN↔AR dubs and hosted transcription, all inside the Creator plans. Each needs Adham's login or OK for credits. |
+| - | [mutonby/openshorts](https://github.com/mutonby/openshorts) | MIT (YOLOv8 inside is AGPL) | OPT | Long video to 9:16 clips with hook scoring and face reframe. Needs Docker plus a Gemini key. |
+
 ### earshot for reels
 
 - **SFX from code (no models, seconds):** `earshot sfx list` shows the 252-sound bank. `earshot sfx render whoosh_fast/crisp -o hit.wav --seed N --dur 0.6 --apex 0.3` renders one. A new `--seed` gives a new take of the same sound, which fits the fresh-SFX-per-video rule. `earshot kit init --preset launch` and then `kit render` render a whole film's set, with measured onset and peak times for placing on cuts.

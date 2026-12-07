@@ -1,6 +1,6 @@
 {
   "name": "alpha-video",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Make videos fully in code: talking-head reels, voice-only reels, HeyGen twin reels and code-only motion graphics (HyperFrames, Remotion, Blender). /alpha-video:new reads the whole skill and plans a new video with you.",
   "author": {
     "name": "Project Alpha Tech",

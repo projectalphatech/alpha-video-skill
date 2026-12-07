@@ -31,6 +31,8 @@ Check: mute the video and watch the first 2 s. If the promise is not clear witho
 | Myth vs fact | "Everyone says X", proof it is wrong, what to do instead | Contrarian / authority-flip hooks |
 | Pain to fix | Name the pain (money, time), show the fix, proof | Our best performer (VPS reel) |
 | List / tier list | N items, fastest first or worst to best | Tool roundups |
+| Styles card + live demo | "10 animation styles": a clean numbered card of N styles or tools, one live demo playing beside or above it, item by item | Top saves in the AI-tools niche (10-15k saves, feed study 2026-12-07); easy to build in HyperFrames |
+| Motion tutorial | The finished animation first, then the timeline or keyframes that make it | Motion/After Effects teaching reels; result-first held across both feed studies (12-06, 12-07) |
 | Case study | Client problem, what we built, result | Project Alpha proof; real numbers only |
 | Experiment | "I tried X for N days", setup, result, verdict | Challenge hooks |
 | Reaction / commentary | Someone else's clip or post, his take | Study-only footage rule: describe it or show a screenshot, never re-post their video |
@@ -65,3 +67,11 @@ A series defines, once:
 - **Episode number** on screen.
 
 Keep each series in `alpha-content/<account>/series/<slug>.md` with the fields above and a list of episodes. Reuse the same HyperFrames blocks for the wrapper so episodes stay identical. Running series for @sharkawyai: see `instagram-audit.md`.
+
+## Seen on the feed (Claude Alpha feed study, 2026-12-07)
+
+1,493 reels in the AI tools / motion niche, 726 watched. Notes: `alpha-content/instagram-claude-alpha/vault/inbox/2026-12-07-feed-learn-repos/note.md`.
+- **"Comment WORD and I'll send you…" carries the highest saves** in this niche (15.4k, 15.2k, 10.8k, 10.2k). It matches audit rule 3 (plain-word keyword).
+- **Most of these funnels end in a paid product or an email list**, not the free file promised. Ours must deliver the file in the DM, with no email gate, or it reads as bait.
+- **Repos named on screen** (the repo path visible in the video) were the only reliable free resources. Show the real link or path on screen when the reel promises a tool.
+- Creators sell Claude reel skills for $20-49 (eightsenses on Gumroad): a market exists for packaged skills like this one.

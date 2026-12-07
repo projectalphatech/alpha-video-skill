@@ -1,5 +1,7 @@
 # Instagram audit, @sharkawyai (read 2026-11-11)
 
+**Re-run due (2026-12-07):** about a month and several reels later; redo it before planning the next @sharkawyai batch.
+
 13 reels, read from the web dashboard. Captions were read, the videos were not watched. Small sample with one outlier, so treat the rules as defaults, not laws. Re-run the audit after about 10 more reels.
 
 ## Numbers

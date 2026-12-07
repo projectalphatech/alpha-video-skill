@@ -4,7 +4,7 @@ Key: ELEVENLABS_API_KEY (and ELEVENLABS_VOICE_ID for the default voice) from the
 or from ~/.alpha-video/.env (KEY=value lines). Never commit the key.
 
 usage:
-  python eleven.py tts "النص هنا" out.mp3 [--voice <id>] [--model eleven_multilingual_v2]
+  python eleven.py tts "النص هنا" out.mp3 [--voice <id>] [--model eleven_v4]   (default v4; v2 reads [tags] aloud)
   python eleven.py tts @script.txt out.mp3 [--prev "line before"] [--next "line after"]
   python eleven.py sts take.mp3 out.mp3 [--voice <id>]   voice changer, same timing as the take
   python eleven.py sfx "glass whoosh, short, clean" out.mp3 [--sec 2] [--influence 0.4]
@@ -50,7 +50,7 @@ ap.add_argument("cmd", choices=["tts", "sts", "stt", "sfx", "music", "voices"])
 ap.add_argument("text", nargs="?")
 ap.add_argument("out", nargs="?")
 ap.add_argument("--voice", default=os.environ.get("ELEVENLABS_VOICE_ID"))
-ap.add_argument("--model", default="eleven_multilingual_v2")
+ap.add_argument("--model", default="eleven_v4")
 ap.add_argument("--sec", type=float, default=None)
 ap.add_argument("--influence", type=float, default=0.4)
 ap.add_argument("--lang", default=None)

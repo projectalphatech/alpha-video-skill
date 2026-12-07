@@ -76,7 +76,8 @@ How moves should feel (timing by weight, eases, wind-up, overshoot, stagger, lan
 |---|---|
 | Transcribe, word timings | `PY reel/scripts/py/transcribe.py <media> words.json transcript.md --lang ar --prompt "names"` |
 | Cut fillers + silences (review first) | `PY -I tools/declutter.py plan <video> --prompt "names"`, then `review <dir>`, then `render <dir>`. `--fillers "يعني"` always cuts a word |
-| Voiceover | `PY tools/eleven.py tts @script.txt voice.mp3`. Transcribe it back to check names |
+| Voiceover | `PY tools/eleven.py tts @script.txt voice.mp3`. Transcribe it back to check names. Default model is `eleven_v4`, which acts audio tags (`[excited]`); `eleven_multilingual_v2` reads tags aloud |
+| Cover / background image (free) | Cloudflare FLUX.2 klein via a Worker AI binding. Cut a person out of a still: `rembg i -m birefnet-portrait`. See `references/toolbox.md` #20-21 |
 | Generated SFX / music | `PY tools/eleven.py sfx "glass whoosh" out.mp3 --sec 2` / `music "<prompt>" bed.mp3 --sec 30` |
 | Free real SFX (CC0) | `python tools/openverse.py audio "camera shutter" --cc0 --max-sec 4 --get 1 --out ~/.alpha-video/sfx` |
 | Free images (CC) | `python tools/openverse.py image "<query>" --get 2 --out assets/img`. Credits go to `CREDITS.md` |
@@ -101,4 +102,4 @@ Keys (optional) live in `~/.alpha-video/.env`: `ELEVENLABS_API_KEY`, `ELEVENLABS
 - Vertical text stays between y 168 and 1330 px, because the app's UI covers the rest.
 - On Windows, render with `--no-browser-gpu` if GPU capture times out. Keep Blender output paths short (under 260 characters).
 
-More: `references/formats.md` (visual hooks, formats, editing styles, signature series), `references/reel-lessons.md` (why each reel rule exists), `references/toolbox.md` (every tool reviewed, with licences).
+More: `references/formats.md` (visual hooks, formats, editing styles, signature series), `references/reel-lessons.md` (why each reel rule exists), `references/toolbox.md` (every tool reviewed, with licences), `references/posting.md` (publish to Instagram and YouTube through Zernio after the owner's OK).

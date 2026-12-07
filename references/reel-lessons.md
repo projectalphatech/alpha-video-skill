@@ -24,7 +24,7 @@ Each lesson is something that went wrong, how it was found, and the fix now buil
 - **content_overlap errors on purpose-built overlaps** (a stamp over dimmed bubbles, an AI card over a bot card). Either fade the lower layer fully to 0 or mark the top element `data-layout-allow-overlap`.
 - The `media-treatment` grade (WebGL) worked in the preview, but the render stalled for 30+ min with software GPU, and the encoder got no frames. Baking the grade with ffmpeg rendered in 8.5 min.
 - `snapshot`, `check` and `render` time out with GPU capture on this Ryzen APU. Always pass `--no-browser-gpu`.
-- `hyperframes media-use` is missing from CLI 0.8.46. Use `npx -y hyperframes@latest media-use resolve --type sfx --local-only` for the bundled SFX (now copied into the skill's `assets/sfx`).
+- `hyperframes media-use` was missing from CLI 0.8.46; it is back in 0.10.x (`npx hyperframes media-use resolve --type sfx --local-only`). The bundled SFX are also copied into the skill's `assets/sfx`.
 
 ## Look
 - Backlit webcam: face Y 72, curtain Y 131. A global lift blows out the curtain. The oval face light (mask centred on the face, about 400×480 px Gaussian) got the face to 112-118 and the curtain to 176.
@@ -53,3 +53,17 @@ Each lesson is something that went wrong, how it was found, and the fix now buil
 - **Pixabay SFX can't be redistributed** as files. The public repo ships CC0 Freesound sounds instead.
 - **Openverse throttles bursts (429)**: `openverse.py` now backs off and retries.
 - **Blender fails on paths over 260 characters** on Windows. Keep `--out` short.
+
+## Talking-head reels, Nov-Dec 2026
+
+- **iPhone takes are 10-bit HLG** (arib-std-b67, bt2020). A raw.mp4 trimmed by hand keeps the HLG tags, and `hyperframes render` aborts after ~5 min with "HDR frame extraction failed ... black HDR layers". Cost two renders. Fix: tonemap while trimming, `zscale=t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=tonemap=mobius:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p`, and tag bt709. Check `ffprobe ... color_transfer` before render. Correct SDR looks warmer, so ease off any warm grade.
+- **Eleven v4 ignores tashkeel.** It read الوحش ("monster") as "wi7ish" even with vowel marks. Writing the word in Latin letters in the voice text ("الـ wahsh") fixed it; the caption keeps the Arabic. But a Latin word mid-sentence can be spelled out letter by letter, and some misreads (قوله read as قولوا) need a different word instead. Keep a separate voice text from the caption script, make 2-3 short single-line variants to pick by ear, and always transcribe back.
+- **v4 reads ~25% faster than v2/v3** (109 words ≈ 56 s, 71 words ≈ 37 s). Plan the script length for v4.
+
+## Mode B character reels (Claude Alpha Day 1-2, 2026-12-06/07)
+
+- **Land every on-screen number on its spoken word.** A counter tweened over a fixed span showed 270 while the voice said "989". End the tween at the word's end time from `words.json` (`endOf(/nine/)`), then check frames at that time.
+- **`text_occluded` fixes:** put clocks and labels above dark night/vignette overlays, not under them. A scrolling log list clipped by its panel needs `data-layout-ignore` on the scrolling inner element. Hide prop text that shows an unsourced number (a "0" on the mascot's phone): set its opacity to 0 instead of leaving it.
+- **Safe zone in 9:16:** titles and panels start at y ≈ 260, not at the top edge. Snapshots caught overlaps the checker missed (a clock over a counter, a bar label over a bar top), so look at every scene's snapshot.
+- **Loop ending:** the last second fades back to the first frame's state (night, sun and moon reset), so the reel loops without a jump.
+- **Loudness in one pass:** `ffmpeg -i renders/raw.mp4 -c:v copy -af loudnorm=I=-14:TP=-1.5:LRA=11 -ar 48000 -c:a aac -b:a 192k final.mp4`, then verify with `ebur128=peak=true` (target -14 LUFS, peak ≤ -1 dBFS).
